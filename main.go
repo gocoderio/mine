@@ -54,6 +54,9 @@ func fromDisplay(s string) (out [32]byte) {
 func target(bitsField uint32) *big.Int {
 	exp := bitsField >> 24
 	mant := big.NewInt(int64(bitsField & 0xffffff))
+	if exp < 3 { // small exponents drop low mantissa bytes
+		return mant.Rsh(mant, uint(8*(3-exp)))
+	}
 	return mant.Lsh(mant, uint(8*(exp-3)))
 }
 
